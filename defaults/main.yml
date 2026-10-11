@@ -78,6 +78,17 @@ traefik_dashboard_insecure: false
 traefik_dashboard_pass: admin
 traefik_dashboard_user: admin
 traefik_data: /opt/traefik
+traefik_entrypoints: []
+# Extra entrypoints rendered after web/websecure, each publishing one port.
+# Timeouts come from traefik_timeout_*. An empty list renders traefik.yml
+# exactly as before.
+# - name: tailnet               # entrypoint name routers reference
+#   port: 2283                  # container and host port (address :2283)
+#   address: 127.0.0.1          # host bind address; default keeps it off the LAN
+#   trusted_ips: [127.0.0.1/32] # forwardedHeaders.trustedIPs; omitted when empty,
+#                               # and never inherited from traefik_forwarded_headers_ips
+#                               # because this traffic arrives from a different source
+#   redirect_to: websecure      # optional: redirect every request to this entrypoint
 traefik_env: { }
 traefik_forwarded_headers_insecure: true
 traefik_forwarded_headers_ips: []

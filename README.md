@@ -25,6 +25,25 @@ Then download it with `ansible-galaxy`:
 ansible-galaxy install -r requirements.yml
 ```
 
+## Additional entrypoints
+
+Besides `web` (`:80`) and `websecure` (`:443`), `traefik_entrypoints` adds
+entrypoints that each publish one port, bound to loopback unless `address` says
+otherwise. This is useful for a local proxy such as `tailscale serve` that
+forwards to traefik over plain HTTP:
+
+```yaml
+traefik_entrypoints:
+  - name: tailnet               # referenced by routers.<name>.entrypoints
+    port: 2283                  # same port inside the container and on the host
+    address: 127.0.0.1          # default; use 0.0.0.0 to reach the LAN
+    trusted_ips: [127.0.0.1/32] # optional; no forwardedHeaders when empty
+    redirect_to: websecure      # optional; redirect every request over https
+```
+
+Port `8080` (the insecure API/dashboard) is published only when
+`traefik_dashboard_insecure` is true.
+
 ## Dependencies
 
 - Ansible Role: `dcjulian29.docker`

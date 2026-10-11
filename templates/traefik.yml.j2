@@ -46,6 +46,29 @@ entryPoints:
     http:
       tls: { }
 {% endif %}
+{% for entrypoint in traefik_entrypoints %}
+
+  {{ entrypoint.name }}:
+    address: :{{ entrypoint.port }}
+    transport:
+      respondingTimeouts:
+        idleTimeout: "{{ traefik_timeout_idle }}"
+        readTimeout: "{{ traefik_timeout_read }}"
+        writeTimeout: "{{ traefik_timeout_write }}"
+{%   if entrypoint.trusted_ips | default([]) | length > 0 %}
+
+    forwardedHeaders:
+      trustedIPs: {{ entrypoint.trusted_ips | to_json }}
+{%   endif %}
+{%   if entrypoint.redirect_to | default('') | length > 0 %}
+
+    http:
+      redirections:
+        entryPoint:
+          to: {{ entrypoint.redirect_to }}
+          scheme: https
+{%   endif %}
+{% endfor %}
 
 log:
   level: {{ traefik_log_level }}

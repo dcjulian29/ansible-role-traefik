@@ -50,6 +50,11 @@
 
 - name: Ensure Traefik container is created
   community.docker.docker_container:
+    # Ports are compared allow_more_present by default, so a port dropped from
+    # the list (8080, or a removed traefik_entrypoints entry) would stay
+    # published on an existing container. Strict makes removal recreate it.
+    comparisons:
+      published_ports: strict
     container_default_behavior: compatibility
     detach: true
     env: "{{ traefik_env }}"
@@ -59,10 +64,7 @@
     name: "{{ traefik_name }}"
     network_mode: "{{ traefik_docker_network }}"
     privileged: true
-    ports:
-      - "{{ traefik_port }}:80"
-      - "{{ traefik_port_ssl }}:443"
-      - "8080:8080"
+    ports: "{{ traefik_ports + traefik_ports_entrypoints }}"
     restart_policy: always
     security_opts:
       - no-new-privileges:true
@@ -72,6 +74,20 @@
       - /etc/ssl:/etc/ssl:ro
       - /usr/local/share/ca-certificates:/usr/local/share/ca-certificates:ro
       - "{{ traefik_data }}:/etc/traefik"
+  vars:
+    # 8080 is traefik's built-in entrypoint for api.insecure. Nothing listens
+    # there unless traefik_dashboard_insecure is set, so only publish it then.
+    traefik_ports: >-
+      {{ [traefik_port ~ ':80', traefik_port_ssl ~ ':443']
+         + (['8080:8080'] if traefik_dashboard_insecure else []) }}
+    # address:port:port per extra entrypoint. The address defaults to loopback
+    # so an entrypoint only reaches the LAN when asked to with 0.0.0.0.
+    traefik_ports_entrypoints: >-
+      {{ traefik_entrypoints
+         | map(attribute='address', default='127.0.0.1')
+         | zip(traefik_entrypoints | map(attribute='port'),
+               traefik_entrypoints | map(attribute='port'))
+         | map('join', ':') | list }}
   register: traefik_docker
   notify: Restart traefik
 
