@@ -88,6 +88,8 @@
          | zip(traefik_entrypoints | map(attribute='port'),
                traefik_entrypoints | map(attribute='port'))
          | map('join', ':') | list }}
+  no_log: "{{ traefik_no_log }}"
+  diff: false
   register: traefik_docker
   notify: Restart traefik
 

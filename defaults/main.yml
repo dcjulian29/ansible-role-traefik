@@ -1,13 +1,13 @@
 ---
 traefik_acme: false
-traefik_acme_email: ""
-traefik_acme_server: ""
 traefik_acme_challenge: http  # possible values: dns, tls, http
 traefik_acme_dns_provider: ""
 traefik_acme_dns_resolvers:
   - "8.8.8.8:53"
   - "1.1.1.1:53"
 traefik_acme_dns_disablepropagationcheck: false
+traefik_acme_email: ""
+traefik_acme_server: ""
 traefik_additional_resolvers: []
 traefik_check_new_version: true
 traefik_custom_config: []
@@ -78,6 +78,8 @@ traefik_dashboard_insecure: false
 traefik_dashboard_pass: admin
 traefik_dashboard_user: admin
 traefik_data: /opt/traefik
+traefik_docker_default_expose: false
+traefik_docker_network: bridge
 traefik_entrypoints: []
 # Extra entrypoints rendered after web/websecure, each publishing one port.
 # Timeouts come from traefik_timeout_*. An empty list renders traefik.yml
@@ -111,12 +113,11 @@ traefik_https_redirect: false
 traefik_https_skipVerify: false
 traefik_image: traefik
 traefik_imagetag: "3.6"
-traefik_name: traefik
-traefik_docker_default_expose: false
-traefik_docker_network: bridge
 traefik_log_access: true
-traefik_log_level: INFO
 traefik_log_format: common    # or json
+traefik_log_level: INFO
+traefik_name: traefik
+traefik_no_log: true
 traefik_port: 80
 traefik_port_ssl: 443
 traefik_salt: "{{ ansible_facts['machine_id'][0:21] + '.' }}"
